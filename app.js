@@ -665,12 +665,45 @@
         <p class="cond">${esc(marcaN())}${waN() ? ' · WhatsApp ' + esc(waN().replace(/^51/, '')) : ''}${S.config.correo ? ' · ' + esc(S.config.correo) : ''}</p>
       </article>
       <div class="noprint cotacc">
-        <a class="btn green" target="_blank" rel="noopener" href="https://wa.me/${esc(waN())}?text=${encodeURIComponent(wa)}">Enviar por WhatsApp</a>
+        <button class="btn green" data-cotwa>Enviar por WhatsApp (con PDF)</button>
         <button class="btn gold" data-cotpdf>Descargar PDF</button>
         <button class="btn red" data-orden>Convertir en orden de compra</button>
         <button class="btn ghost" data-cocerrar>Seguir viendo el catálogo</button>
       </div></div>`;
+    S.cotWA = { numero, wa };
     $('#co').scrollTop = 0;
+  }
+
+  // Enviar por WhatsApp: genera el PDF de la cotización, lo guarda en Drive (API) y manda el enlace en el mensaje.
+  let h2p;
+  const cargarH2P = () => h2p || (h2p = new Promise((ok, mal) => {
+    if (window.html2pdf) return ok();
+    const sc = document.createElement('script'); sc.src = 'assets/js/html2pdf.bundle.min.js';
+    sc.onload = () => ok(); sc.onerror = () => { h2p = null; mal(new Error('pdf')); }; document.head.appendChild(sc);
+  }));
+  const blobB64 = b => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = mal; r.readAsDataURL(b); });
+  async function enviarCotWA(btn) {
+    const c = S.cotWA; if (!c) return;
+    const w = window.open('', '_blank');   // se abre ya (evita el bloqueo de ventanas) y luego va a WhatsApp
+    try { w && w.document.write('<p style="font:16px system-ui,sans-serif;padding:24px">Preparando el PDF de tu cotización…</p>'); } catch { /* */ }
+    btn.disabled = true; const t0 = btn.textContent; btn.textContent = 'Preparando PDF…';
+    let url = '';
+    try {
+      if (!CFG.api) throw new Error('sin API');
+      await cargarH2P();
+      const blob = await window.html2pdf().set({
+        margin: 8, filename: c.numero + '.pdf', image: { type: 'jpeg', quality: 0.92 },
+        html2canvas: { scale: 2, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] },
+      }).from($('#cotdoc')).outputPdf('blob');
+      const r = await (await fetch(CFG.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ accion: 'cotizacion_pdf', numero: c.numero, pdf: await blobB64(blob) }) })).json();
+      if (r && r.ok && r.url) url = r.url;
+    } catch { /* sin PDF: se envía solo el texto */ }
+    btn.disabled = false; btn.textContent = t0;
+    track('cotizacion_wa', c.numero + (url ? ' · pdf' : ' · sin pdf'));
+    const href = 'https://wa.me/' + waN() + '?text=' + encodeURIComponent((url ? '📄 PDF de la cotización: ' + url + '\n\n' : '') + c.wa);
+    if (w && !w.closed) w.location.href = href; else location.href = href;
   }
   function cerrarOrden() { $('#co').hidden = true; $('#co').innerHTML = ''; document.body.style.overflow = ''; }
 
@@ -730,6 +763,7 @@
     if (ds.cq) { S.cart[ds.cq] = Math.max(1, (S.cart[ds.cq] || 1) + +ds.d); guardarCart(); abrirCart(); return; }
     if ('orden' in ds) { abrirOrden(); return; }
     if ('cotizar' in ds) { abrirCotizar(); return; }
+    if ('cotwa' in ds) { enviarCotWA(t); return; }
     if ('cotpdf' in ds) { document.body.classList.add('pcot'); track('cotizacion_pdf', ''); setTimeout(() => { window.print(); }, 50); return; }
     if ('cocerrar' in ds) { cerrarOrden(); return; }
   });
