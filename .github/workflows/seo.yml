@@ -1,0 +1,61 @@
+name: SEO + GEO (páginas estáticas, sitemap, feeds)
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "37 10 * * *"   # todos los días 05:37 Lima (después de copiar fotos)
+  push:
+    paths: [".github/workflows/seo.yml", "scripts/seo_build.py"]
+
+concurrency:
+  group: seo
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - name: Generar
+        env: { CANAL: vb, SITIO_BASE: "https://sankys01.github.io/sankys/", SITIO_MARCA: Sankys }
+        run: |
+          touch /tmp/cambiadas.txt
+          if grep -q "api: ''" config.js; then echo "Sin API en config.js: nada que hacer"; exit 0; fi
+          python scripts/seo_build.py
+      - name: Guardar
+        id: guardar
+        run: |
+          git config user.name "sankys-bot"
+          git config user.email "sankys-bot@users.noreply.github.com"
+          for f in p s feeds sitemap.xml llms.txt; do if [ -e "$f" ]; then git add "$f"; fi; done
+          if git diff --cached --quiet; then echo "cambios=0" >> $GITHUB_OUTPUT; exit 0; fi
+          git diff --cached --name-only | grep -E '^(p|s)/.*index\.html$' | sed 's#index\.html$##' > /tmp/cambiadas.txt || true
+          git commit -q -m "SEO: páginas, sitemap y feeds $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          echo "cambios=1" >> $GITHUB_OUTPUT
+      - name: Avisar a Bing/Copilot (IndexNow) las páginas que cambiaron
+        if: hashFiles('sitemap.xml') != '' && (steps.guardar.outputs.cambios == '1' || github.event_name == 'workflow_dispatch')
+        run: |
+          sleep 60   # que GitHub Pages publique primero
+          python - <<'PY'
+          import json, os, re, urllib.request
+          base = 'https://sankys01.github.io/sankys/'
+          if os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch':   # manual: envía todo el sitemap
+              urls = re.findall(r'<loc>([^<]+)</loc>', open('sitemap.xml').read())[:10000]
+          else:
+              urls = [base + l.strip() for l in open('/tmp/cambiadas.txt') if l.strip()][:10000]
+          try: print('clave publicada:', urllib.request.urlopen(base + '413e3d780663d3d7d25bcd0ac1acf432.txt', timeout=30).read().decode()[:40])
+          except Exception as ex: print('clave NO accesible:', ex)
+          if urls:
+              body = json.dumps({'host': 'sankys01.github.io', 'key': '413e3d780663d3d7d25bcd0ac1acf432',
+                                 'keyLocation': base + '413e3d780663d3d7d25bcd0ac1acf432.txt', 'urlList': urls}).encode()
+              req = urllib.request.Request('https://api.indexnow.org/indexnow', body, {'Content-Type': 'application/json; charset=utf-8'})
+              try: print('IndexNow', urllib.request.urlopen(req, timeout=60).status, len(urls))
+              except urllib.error.HTTPError as ex: print('IndexNow no respondió:', ex.code, ex.read()[:300])
+              except Exception as ex: print('IndexNow no respondió:', ex)
+          PY

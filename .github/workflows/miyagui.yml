@@ -1,0 +1,27 @@
+name: Fotos de Industrias Miyagui
+
+on:
+  workflow_dispatch: {}
+  push:
+    paths: [".github/workflows/miyagui.yml", "scripts/miyagui_fotos.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q requests pillow
+      - run: |
+          if grep -q "api: ''" config.js; then echo "Sin API en config.js: nada que hacer"; exit 0; fi
+          python scripts/miyagui_fotos.py
+      - name: Guardar
+        run: |
+          git config user.name "sankys-bot"
+          git config user.email "sankys-bot@users.noreply.github.com"
+          [ -e assets/m ] && git add assets/m || true
+          git diff --cached --quiet || git commit -q -m "Fotos de Industrias Miyagui: $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
