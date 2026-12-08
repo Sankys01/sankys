@@ -1,0 +1,12 @@
+# Sankys
+
+> Catálogo peruano de equipamiento para hogar, industria y emprendedores. 972 productos con precio al público en soles (IGV incluido). Actualizado 2026-12-08.
+
+## Secciones
+- [Hogar](https://sankys01.github.io/sankys/s/hogar/): Cocina, menaje y electrodomésticos para casa. 117 productos.
+- [Industria](https://sankys01.github.io/sankys/s/industria/): Equipamiento comercial e industrial: frío, calor, panadería y maquinaria. 662 productos.
+- [Emprendedores](https://sankys01.github.io/sankys/s/emprendedores/): Máquinas para iniciar o crecer tu negocio: helados, snacks, bebidas y más. 193 productos.
+
+## Datos
+- [Feed de productos (JSON)](https://sankys01.github.io/sankys/feeds/productos.json): precio, disponibilidad y URL de cada producto.
+- [Sitemap](https://sankys01.github.io/sankys/sitemap.xml)
