@@ -628,7 +628,7 @@
     const d = Object.fromEntries(new FormData(f).entries());
     if (['ruc', 'razon', 'contacto', 'celular'].some(k => !String(d[k] || '').trim())) { msg.textContent = 'Completa los campos marcados con *.'; msg.className = 'err'; return; }
     if (!DOC.test(d.ruc)) { msg.textContent = 'Escribe tu DNI (8 dígitos) o RUC (11 dígitos).'; msg.className = 'err'; return; }
-    if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { msg.textContent = 'Revisa tu correo.'; msg.className = 'err'; return; }
+    if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { d.email = ''; toast('Correo no válido: la cotización se muestra igual.'); }   // opcional: no bloquea
     store.set('sk_cliente', Object.assign(cliente(), { ruc: d.ruc, razon: d.razon, contacto: d.contacto, celular: d.celular, email: d.email || cliente().email || '', ciudad: d.ciudad || cliente().ciudad || '' }));
     const hoy = new Date(), dias = Number(S.config.validez || 7);
     const vence = new Date(hoy.getTime() + dias * 864e5);
