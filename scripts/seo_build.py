@@ -109,7 +109,7 @@ def pagina(titulo, desc, ruta, cuerpo, jsonld, img='', nivel=1):
 <link rel="icon" href="{rel}assets/icon-32.png"><link rel="stylesheet" href="{rel}seo.css">
 {ld}
 </head><body>
-<header><a class="logo" href="{rel}">{MARCA_SITIO}</a> <nav><a href="{rel}s/">Secciones</a> · <a href="{rel}">Catálogo interactivo</a></nav></header>
+<header><a class="logo" href="{rel}">{MARCA_SITIO}</a> <nav><a href="{rel}s/">Secciones</a> · <a href="{rel}c/">Colecciones</a> · <a href="{rel}">Catálogo interactivo</a> · <a href="https://www.youtube.com/channel/UCgdLai7Q6Rw1BjujAqD9WQg" rel="noopener">YouTube</a></nav></header>
 <main>{cuerpo}</main>
 <footer>{MARCA_SITIO} · Perú · Precios en soles con IGV · {HOY_TXT}</footer>
 </body></html>'''
@@ -169,7 +169,7 @@ def main():
         p['_url'] = f"p/{slug(p['id'])}/"
         p['_img'] = foto(p, espejo)
     org = {'@type': 'Organization', 'name': MARCA_SITIO, 'url': BASE, 'logo': BASE + 'assets/icon-192.png',
-           'areaServed': 'PE', 'contactPoint': {'@type': 'ContactPoint', 'contactType': 'sales',
+           'areaServed': 'PE', 'sameAs': ['https://www.youtube.com/channel/UCgdLai7Q6Rw1BjujAqD9WQg'], 'contactPoint': {'@type': 'ContactPoint', 'contactType': 'sales',
                                                'telephone': '+' + wa, 'availableLanguage': 'es'}}
     urls = [('', hoy)]
 
