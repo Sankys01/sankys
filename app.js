@@ -314,6 +314,35 @@
       ${r.length ? `<div class="grid" id="grid"></div><div style="text-align:center;padding:20px"><button class="btn ghost" id="mas" hidden>Ver más</button></div>`
         : `<div class="vacio">No encontramos productos con esa búsqueda.<br><br><button class="btn" data-inicio>Ver todo el catálogo</button></div>`}`;
     pintarPagina();
+    iaBuscar(r);
+  }
+  // ---------- Buscador IA (por gustos) · Similares · Comprados juntos ----------
+  let iaRel = null, iaRelP = null;
+  const iaCache = {};
+  function iaMini(ids, titulo) {
+    const l = ids.map(id => S.porId[id]).filter(Boolean).slice(0, 8);
+    return l.length ? `<div class="completa"><b>${titulo}</b><div class="cmini">${l.map(p => `
+      <div class="mini" data-ver="${esc(p.id)}">${imgHTML(p)}<span>${esc(p.nombre)}</span></div>`).join('')}</div></div>` : '';
+  }
+  function iaRelacionados(id) {
+    if (!CFG.buscador) return;
+    iaRelP = iaRelP || fetch(CFG.buscador + '?accion=relacionados').then(r => r.json()).then(d => (iaRel = d.rel || {})).catch(() => (iaRel = {}));
+    iaRelP.then(() => {
+      const el = $('#iarel'), x = iaRel && iaRel[id];
+      if (el && x && pvEstado.id === id) el.innerHTML = iaMini(x.j || [], 'Comprados juntos') + iaMini(x.s || [], 'Similares');
+    });
+  }
+  function iaBuscar(r) {
+    const q = String(S.filtro.q || '').trim();
+    if (!CFG.buscador || q.length < 3 || r.length >= 4) return;
+    const pinta = ids => {
+      if (String(S.filtro.q || '').trim() !== q) return;
+      const ya = new Set(r.map(p => p.id)), html = iaMini(ids.filter(id => !ya.has(id)), 'Quizás buscas esto');
+      if (html) $('#main').insertAdjacentHTML('beforeend', html);
+    };
+    if (iaCache[q]) return pinta(iaCache[q]);
+    fetch(CFG.buscador + '?accion=buscar&q=' + encodeURIComponent(q)).then(x => x.json())
+      .then(d => { iaCache[q] = d.ids || []; track('busqueda_ia', q, iaCache[q].length); pinta(iaCache[q]); }).catch(() => {});
   }
   function pintarPagina() {
     const g = $('#grid'); if (!g) return;
@@ -358,6 +387,7 @@
           <button class="btn red" data-addq="${esc(p.id)}">${enCarrito ? 'Actualizar carrito' : 'Agregar al carrito'}</button></div>
           ${p.estado === 'Próximo ingreso' ? '<p class="meta">Producto en camino: puedes pedirlo y se despacha a su llegada.</p>' : ''}`}
         ${(p.complementos || []).length ? `<div><b>Se complementa con</b><div class="var">${p.complementos.filter(c => S.categorias.some(x => x[0] === c)).map(c => `<button class="pill" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>` : ''}
+        <div id="iarel"></div>
         <div class="docs">
           ${p.ficha ? `<a class="btn ghost" target="_blank" rel="noopener" href="${esc(p.ficha)}">📄 Ficha técnica</a>` : ''}
           ${p.manual ? `<a class="btn ghost" target="_blank" rel="noopener" href="${esc(p.manual)}">📘 Manual</a>` : ''}
@@ -373,6 +403,7 @@
     pvEstado.media = media;
     pintarMedia();
     history.replaceState(null, '', '?p=' + encodeURIComponent(id) + location.hash);
+    iaRelacionados(id);
   }
   function pintarMedia() {
     const m = pvEstado.media, st = $('#stage');
