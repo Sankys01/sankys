@@ -670,6 +670,43 @@
     c.onpointerup = c.onpointercancel = () => { firma.dibujo = false; };
   }
   function limpiarFirma() { const c = $('#firma'); firma.ctx.clearRect(0, 0, c.width, c.height); firma.vacia = true; }
+  // ---------- Pago con Yape: QR + monto exacto + código; se confirma solo (MacroDroid → Pagos Sankys) ----------
+  const YAPE = { numero: '920 396 734', titular: 'David Diaz Osorio', qr: 'assets/pago/yape-qr.jpg' };
+  function pagoYapeHTML(numero, total) {
+    const monto = Number(total).toFixed(2);
+    return `<div class="yape" id="yape"><div class="yh">Paga ahora con <b>Yape</b></div>
+      <img src="${YAPE.qr}" alt="QR de Yape">
+      <div class="yd"><div><small>Monto exacto</small><b>S/ ${monto}</b><button class="cp" data-cp="${monto}">Copiar</button></div>
+        <div><small>Escribe en el mensaje</small><b>${esc(numero)}</b><button class="cp" data-cp="${esc(numero)}">Copiar</button></div>
+        <div><small>o yapea al número</small><b>${YAPE.numero}</b><button class="cp" data-cp="${YAPE.numero.replace(/ /g, '')}">Copiar</button></div></div>
+      <p class="meta">Titular: ${YAPE.titular}. Yapea el <b>monto exacto</b>: así tu pago se confirma solo.</p>
+      <button class="btn red" id="yaPague" style="width:100%">Ya pagué</button>
+      <div class="yest" id="yEst"></div></div>`;
+  }
+  let yapeT = null;
+  function pagoYapeActivar(numero) {
+    const box = $('#yape'); if (!box) return;
+    box.onclick = async e => {
+      const c = e.target.closest('[data-cp]');
+      if (c) { try { await navigator.clipboard.writeText(c.dataset.cp); toast('✓ Copiado'); } catch (x) { toast(c.dataset.cp); } return; }
+      if (e.target.id === 'yaPague') {
+        e.target.disabled = true; $('#yEst').textContent = '⏳ Esperando la confirmación de Yape…';
+        track('yape_aviso', numero);
+        if (CFG.pagos) fetch(CFG.pagos, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion: 'aviso', numero }) }).catch(() => {});
+      }
+    };
+    if (!CFG.pagos) return;
+    clearInterval(yapeT); let n = 0;
+    yapeT = setInterval(async () => {
+      if (++n > 90 || !$('#yape')) return clearInterval(yapeT);           // 15 min
+      try {
+        const r = await (await fetch(CFG.pagos + '?accion=estado&numero=' + encodeURIComponent(numero))).json();
+        if (r.ok && r.pagado) { clearInterval(yapeT); $('#yape').classList.add('ok');
+          $('#yape').innerHTML = '<div style="font-size:52px">💚</div><h2>¡Pago recibido!</h2><p>Te enviamos tu constancia al correo. En breve coordinamos la entrega.</p>'; }
+      } catch (x) { /* reintenta */ }
+    }, 10000);
+  }
+
   async function enviarOrden(ev) {
     ev.preventDefault();
     const f = $('#fo'), msg = $('#comsg');
@@ -696,9 +733,11 @@
       $('#co').innerHTML = `<div class="cobox" style="text-align:center;padding-top:60px">
         <div style="font-size:64px">✅</div><h1>¡Orden enviada!</h1>
         <p style="font-size:18px">Tu orden <b>N° ${esc(r.numero)}</b> por <b>${money(r.total)}</b> llegó a <b>${esc(d.email)}</b>.</p>
-        <p class="meta">Un asesor de ${esc(marcaN())} te confirmará stock, pago y despacho.</p>
+        ${pagoYapeHTML(r.numero, r.total)}
+        <p class="meta">Un asesor de ${esc(marcaN())} te confirmará stock y despacho.</p>
         <p><a class="btn green" target="_blank" rel="noopener" href="https://wa.me/${esc(waN())}?text=${encodeURIComponent('Hola, acabo de enviar la orden ' + r.numero + ' desde el catálogo digital.')}">Avisar por WhatsApp</a></p>
         <p><button class="btn ghost" data-cocerrar>Volver al catálogo</button></p></div>`;
+      pagoYapeActivar(r.numero);
     } catch (e) {
       btn.disabled = false; btn.textContent = 'Enviar orden de compra';
       msg.textContent = 'No se pudo enviar (' + e.message + '). Intenta de nuevo o escríbenos por WhatsApp.'; msg.className = 'err';
