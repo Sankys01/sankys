@@ -281,6 +281,18 @@ def main():
                                     's/', cuerpo, [web, {'@context': 'https://schema.org', **org}, m_ld], '', 1))
     urls.append(('s/', fecha('s/', c_, hoy)))
 
+    # ---------- Colecciones de la semana (las crea scripts/colecciones.py; aquí solo se suman al sitemap) ----------
+    colecs = []
+    try:
+        cj = json.load(open(os.path.join(RAIZ, 'feeds/colecciones.json'), encoding='utf-8'))
+        f_col = dt.date.fromisoformat(cj['desde'])
+        colecs = [c for c in cj.get('colecciones', []) if os.path.exists(os.path.join(RAIZ, 'c', c['slug'], 'index.html'))]
+        if colecs:
+            urls.append(('c/', f_col))
+            urls.extend((f"c/{c['slug']}/", f_col) for c in colecs)
+    except Exception:
+        pass
+
     # ---------- Sitemap ----------
     urls[0] = ('', max(f for _, f in urls[1:]))   # portada: fecha del último cambio real
     escribir('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -323,6 +335,8 @@ def main():
     for s, t, sr, n, cs in hub:
         if n:
             llm.append(f'- [{s}]({BASE}{sr}): {t}. {n} productos.')
+    if colecs:
+        llm += ['', '## Colecciones de la semana'] + [f"- [{c['titulo']}]({BASE}c/{c['slug']}/): {c['texto']}" for c in colecs]
     llm += ['', '## Datos', f'- [Feed de productos (JSON)]({BASE}feeds/productos.json): ' + 'precio, disponibilidad y URL de cada producto.',
             f'- [Sitemap]({BASE}sitemap.xml)', '']
     escribir('llms.txt', '\n'.join(llm))

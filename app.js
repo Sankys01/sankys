@@ -25,6 +25,7 @@
     acceso: true,                      // precios visibles para todos (PVP con IGV)
     vis: [],                           // productos visibles
     oferta: '',
+    col: null, colSel: '',            // colecciones de la semana (feeds/colecciones.json)
   };
   const params = new URLSearchParams(location.search);
   // Documento del cliente: DNI (8) o RUC (11)
@@ -131,8 +132,43 @@
     if (!data && !mostrado) {
       try { data = await (await fetch('data/productos.json', { cache: 'no-cache' })).json(); } catch { /* sin copia local */ }
     }
+    cargarColecciones();
     if (data) aplicar(data, mostrado);
     else if (!mostrado) $('#main').innerHTML = '<div class="vacio">No se pudo cargar el catálogo. Revisa tu conexión.</div>';
+  }
+
+  // ---------- Colecciones de la semana (las arma scripts/colecciones.py cada lunes) ----------
+  function cargarColecciones() {
+    fetch('feeds/colecciones.json', { cache: 'no-cache' }).then(r => r.json()).then(d => {
+      S.col = (d.colecciones || []);
+      const h = new URLSearchParams(location.hash.slice(1));
+      if (S.productos.length && $('#pv').hidden && $('#co').hidden && (h.get('col') || !location.hash.slice(1))) router();
+    }).catch(() => { S.col = []; });
+  }
+  const colProductos = c => (c.ids || []).map(id => S.porId[id]).filter(p => p && p.estado !== 'Agotado');
+  function colHTML() {
+    const cs = (S.col || []).map(c => [c, colProductos(c)]).filter(x => x[1].length >= 4);
+    if (!cs.length) return '';
+    if (!cs.some(x => x[0].slug === S.colSel)) S.colSel = cs[0][0].slug;
+    const [c, l] = cs.find(x => x[0].slug === S.colSel);
+    return `<section class="hero col">
+      <h2>✨ Colecciones de la semana</h2>
+      <div class="tabs">${cs.map(([x]) => `<button class="pill ${x.slug === S.colSel ? 'on' : ''}" data-col="${esc(x.slug)}">${esc(x.emoji || '')} ${esc(x.titulo)}</button>`).join('')}</div>
+      <p class="coltxt">${esc(c.texto)} <button class="pill" data-colver="${esc(c.slug)}">Ver las ${l.length} →</button></p>
+      <div class="carrusel">${l.map(tarjeta).join('')}</div></section>`;
+  }
+  function vistaColeccion(slug) {
+    const c = (S.col || []).find(x => x.slug === slug);
+    if (!c) { if (S.col) vistaInicio(); else $('#main').innerHTML = '<div class="loading">Cargando colección…</div>'; return; }
+    S.lista = colProductos(c);
+    paginaActual = 1;
+    track('coleccion', slug, S.lista.length);
+    $('#main').innerHTML = `${canalHTML()}
+      <div class="row"><button class="pill" data-inicio>← Inicio</button>${S.lista.length ? '<button class="pill" data-play="lista">▶ Presentación</button>' : ''}</div>
+      <h2>${esc(c.emoji || '')} ${esc(c.titulo)} <small>${S.lista.length} productos</small></h2>
+      <p class="coltxt2">${esc(c.texto)}</p>
+      <div class="grid" id="grid"></div><div style="text-align:center;padding:20px"><button class="btn ghost" id="mas" hidden>Ver más</button></div>`;
+    pintarPagina();
   }
 
   function aplicar(data, refresco) {
@@ -239,7 +275,8 @@
     const hp = new URLSearchParams(h);
     S.filtro = { q: hp.get('q') || '', marca: hp.get('m') || '', cat: hp.get('c') || '', sec: hp.get('s') || '' };
     $('#q').value = S.filtro.q;
-    if (S.filtro.q || S.filtro.marca || S.filtro.cat || S.filtro.sec) vistaResultados(); else vistaInicio();
+    if (hp.get('col')) vistaColeccion(hp.get('col'));
+    else if (S.filtro.q || S.filtro.marca || S.filtro.cat || S.filtro.sec) vistaResultados(); else vistaInicio();
     if (id && S.porId[id]) abrirProducto(id);
   }
 
@@ -276,6 +313,7 @@
         <div class="tabs">${tabs.map(t => `<button class="pill ${t === S.oferta ? 'on' : ''}" data-of="${t}">${t === 'Día' ? 'Del día' : t === 'Semana' ? 'De la semana' : 'Del mes'} <b>${ofertas[t].length}</b></button>`).join('')}
           <button class="pill" data-play="ofertas">▶ Ver en presentación</button></div>
         <div class="carrusel">${lista.map(tarjeta).join('')}</div></section>` : ''}
+      ${colHTML()}
       <h2>Marcas</h2>
       <div class="row">${S.marcas.map(([m, n]) => `<button class="pill" data-m="${esc(m)}">${esc(m)} <b>${n}</b></button>`).join('')}</div>
       ${nuevos.length ? `<h2>Novedades</h2><div class="grid">${nuevos.map(tarjeta).join('')}</div>` : ''}
@@ -771,6 +809,8 @@
     if (ds.asesor !== undefined || ds.as) { asesorClick(t, ds); return; }
     if (t.matches('article.card')) { abrirProducto(t.dataset.id); return; }
     if (ds.of) { S.oferta = ds.of; vistaInicio(); return; }
+    if (ds.col) { S.colSel = ds.col; vistaInicio(); return; }
+    if (ds.colver) { location.hash = 'col=' + encodeURIComponent(ds.colver); return; }
     if (ds.m && !t.closest('#pv')) { irA({ m: ds.m }); return; }
     if (ds.c) { cerrarProducto(); cerrarCart(); irA({ c: ds.c }); return; }
     if (ds.s) { irA({ s: ds.s }); return; }

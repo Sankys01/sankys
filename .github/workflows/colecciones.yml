@@ -1,0 +1,35 @@
+name: Colecciones de la semana
+
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: "11 10 * * 1"   # lunes 05:11 Lima (antes del SEO de las 05:37, que las suma al sitemap)
+  push:
+    paths: [".github/workflows/colecciones.yml", "scripts/colecciones.py"]
+
+concurrency:
+  group: seo
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  colecciones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generar
+        env:
+          SITIO_BASE: "https://sankys01.github.io/sankys/"
+          SITIO_MARCA: Sankys
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # opcional: sin clave se usan las plantillas
+        run: python scripts/colecciones.py
+      - name: Guardar
+        run: |
+          git config user.name "sankys-bot"
+          git config user.email "sankys-bot@users.noreply.github.com"
+          git add -A c feeds/colecciones.json
+          git diff --cached --quiet || git commit -q -m "Colecciones de la semana: $(date -u +%G-W%V)"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
