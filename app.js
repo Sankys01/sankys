@@ -506,6 +506,9 @@
         <label>Ciudad / distrito *<input name="ciudad" required value="${esc(c.ciudad || '')}"></label>
         <label>Notas (opcional)<input name="notas" placeholder="Horario, referencia, forma de pago…"></label>
         <label class="full" style="flex-direction:row;gap:10px;align-items:flex-start;color:var(--ink);font-weight:500">
+          <input type="checkbox" name="mkt" style="width:22px;height:22px">
+          (Opcional) Acepto que ${esc(marcaN())} use mis datos para enviarme ofertas y recordatorios de recompra por WhatsApp o correo. Puedo retirarlo cuando quiera (Ley 29733).</label>
+        <label class="full" style="flex-direction:row;gap:10px;align-items:flex-start;color:var(--ink);font-weight:500">
           <input type="checkbox" name="acepto" style="width:22px;height:22px" required>
           Confirmo mi pedido. Los precios incluyen IGV y están sujetos a stock y a la confirmación de ${esc(marcaN())}.</label>
         <div class="full"><button class="btn red" style="width:100%;font-size:18px" id="enviar">Enviar orden de compra</button>
@@ -553,6 +556,7 @@
     ev.preventDefault();
     const f = $('#fo'), msg = $('#comsg');
     const d = Object.fromEntries(new FormData(f).entries());
+    d.notas = [String(d.notas || '').trim(), 'Marketing: ' + (d.mkt ? 'SÍ ' + new Date().toISOString().slice(0, 10) : 'NO')].filter(Boolean).join(' · '); delete d.mkt;
     const faltan = ['ruc', 'razon', 'contacto', 'celular', 'email', 'direccion', 'ciudad'].filter(k => !String(d[k] || '').trim());
     if (faltan.length) { msg.textContent = 'Completa los campos marcados con *.'; msg.className = 'err'; return; }
     if (!DOC.test(d.ruc)) { msg.textContent = 'Escribe tu DNI (8 dígitos) o RUC (11 dígitos).'; msg.className = 'err'; return; }
@@ -599,6 +603,9 @@
         <label>Correo (opcional)<input name="email" type="email" value="${esc(c.email || '')}"></label>
         <label>Ciudad / distrito<input name="ciudad" value="${esc(c.ciudad || '')}"></label>
         <label class="full">Notas (opcional)<input name="notas" placeholder="Ej.: para licitación, plazo de entrega, forma de pago…"></label>
+        <label class="full" style="flex-direction:row;gap:10px;align-items:flex-start;color:var(--ink);font-weight:500">
+          <input type="checkbox" name="mkt" style="width:22px;height:22px">
+          (Opcional) Acepto que ${esc(marcaN())} use mis datos para enviarme ofertas y recordatorios de recompra por WhatsApp o correo. Puedo retirarlo cuando quiera (Ley 29733).</label>
         <div class="full"><button class="btn gold" style="width:100%;font-size:18px">Ver mi cotización</button><p id="comsg" class="meta"></p></div>
       </form></div>`;
     $('#co').hidden = false; document.body.style.overflow = 'hidden';
@@ -626,6 +633,7 @@
     ev.preventDefault();
     const f = $('#fc'), msg = $('#comsg');
     const d = Object.fromEntries(new FormData(f).entries());
+    d.notas = [String(d.notas || '').trim(), 'Marketing: ' + (d.mkt ? 'SÍ ' + new Date().toISOString().slice(0, 10) : 'NO')].filter(Boolean).join(' · '); delete d.mkt;
     if (['ruc', 'razon', 'contacto', 'celular'].some(k => !String(d[k] || '').trim())) { msg.textContent = 'Completa los campos marcados con *.'; msg.className = 'err'; return; }
     if (!DOC.test(d.ruc)) { msg.textContent = 'Escribe tu DNI (8 dígitos) o RUC (11 dígitos).'; msg.className = 'err'; return; }
     if (d.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)) { d.email = ''; toast('Correo no válido: la cotización se muestra igual.'); }   // opcional: no bloquea
