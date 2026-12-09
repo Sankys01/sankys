@@ -7,6 +7,12 @@
 - [Industria](https://sankys01.github.io/sankys/s/industria/): Equipamiento comercial e industrial: frío, calor, panadería y maquinaria. 662 productos.
 - [Emprendedores](https://sankys01.github.io/sankys/s/emprendedores/): Máquinas para iniciar o crecer tu negocio: helados, snacks, bebidas y más. 193 productos.
 
+## Colecciones de la semana
+- [Navidad en casa](https://sankys01.github.io/sankys/c/navidad/): Lo que más se regala y se usa en la cena navideña: menaje, cuchillos, ollas y electrodomésticos.
+- [Arma tu juguería o cafetería](https://sankys01.github.io/sankys/c/jugueria-cafeteria/): Extractores, licuadoras, refresqueras y máquinas de café.
+- [Arma tu bodega o minimarket](https://sankys01.github.io/sankys/c/bodega-minimarket/): Visicoolers, congeladoras y vitrinas para exhibir y conservar.
+- [Regalos hasta S/ 200](https://sankys01.github.io/sankys/c/regalos-200/): Ideas útiles para regalar sin pasar de S/ 200 (IGV incluido).
+
 ## Datos
 - [Feed de productos (JSON)](https://sankys01.github.io/sankys/feeds/productos.json): precio, disponibilidad y URL de cada producto.
 - [Sitemap](https://sankys01.github.io/sankys/sitemap.xml)
