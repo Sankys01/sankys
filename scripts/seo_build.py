@@ -305,7 +305,8 @@ def main():
                          'imagen': p['_img']})
     # Google y Meta exigen foto: sin foto no se envía
     con_foto = [filas[0]] + [r for r in filas[1:] if r.split('\t')[4]]
-    escribir('feeds/google.tsv', '\n'.join(con_foto) + '\n')
+    # Google exige availability_date para «backorder»: sin fecha real de llegada, esos productos no van al feed de Google
+    escribir('feeds/google.tsv', '\n'.join([con_foto[0]] + [r for r in con_foto[1:] if r.split('\t')[5] != 'backorder']) + '\n')
     meta_disp = {'in_stock': 'in stock', 'out_of_stock': 'out of stock', 'backorder': 'available for order'}
     meta = [filas[0]] + ['\t'.join(c if i != 5 else meta_disp.get(c, c) for i, c in enumerate(r.split('\t')))
                          for r in con_foto[1:]]
