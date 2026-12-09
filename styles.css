@@ -222,3 +222,60 @@ footer.pie{text-align:center;color:var(--mute);font-size:13px;padding:30px 10px}
 .coltxt .pill{background:#fff;color:#0F766E;margin-left:6px}
 .coltxt2{margin:-4px 0 14px;color:var(--mute)}
 .hero.col .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.hero.col .tabs .pill{white-space:nowrap;flex:none}
+
+/* ================= Rediseño 2026 · Sankys (marketplace) ================= */
+:root{--teal:#0F766E;--teal2:#14b8a6;--ora:#F97316;--r:20px;--sh:0 10px 30px rgba(15,118,110,.10),0 2px 6px rgba(20,24,35,.05)}
+body{background:linear-gradient(180deg,#f2f7f6 0,#eef0f5 420px)}
+/* Portada: carrusel */
+.portada{margin:6px 0 4px}
+.hero2{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:24px;scrollbar-width:none;box-shadow:var(--sh)}
+.hero2::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:10px;min-height:230px;padding:22px 24px;cursor:pointer;color:#fff;
+  background:radial-gradient(ellipse at 20% 10%,#2dd4bf 0%,#0F766E 45%,#0B4F4A 100%)}
+.slide.app{background:radial-gradient(ellipse at 80% 20%,#fdba74 0%,#F97316 40%,#9a3412 100%)}
+.slide .sk{display:inline-block;font-size:11px;font-weight:700;letter-spacing:2px;color:#FFD24A;border:1.5px solid #FFD24A;border-radius:99px;padding:4px 10px}
+.slide.app .sk{color:#fff;border-color:#fff}
+.slide b{display:block;font-size:clamp(22px,4vw,34px);line-height:1.05;margin:10px 0 6px}
+.slide p{margin:0 0 12px;font-size:14px;opacity:.92;max-width:42ch}
+.slide .scta{display:inline-block;background:#fff;color:var(--teal);font-weight:700;border-radius:12px;padding:10px 16px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.slide.app .scta{color:#9a3412}
+.sfot{display:flex;justify-content:center;align-items:center;gap:8px}
+.sfot img,.sfot .noimg{width:31%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:18px;padding:8px;box-shadow:0 12px 28px rgba(0,0,0,.25)}
+.sfot img:nth-child(2){transform:translateY(-10px) scale(1.08)}
+.slide.app .sfot img{width:62%;border-radius:50%;padding:0}
+@media (max-width:640px){.slide{grid-template-columns:1fr;min-height:0;padding:18px}.sfot{order:-1}.sfot img{width:28%}.slide p{display:none}}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:8px}.dots i{width:7px;height:7px;border-radius:9px;background:#c5ccd6;cursor:pointer;transition:width .25s}
+.dots i.on{width:22px;background:var(--teal)}
+/* Confianza (reduce el riesgo percibido) */
+.confianza{display:flex;gap:8px;overflow-x:auto;margin:14px 0 2px;scrollbar-width:none}
+.confianza span{flex:0 0 auto;background:#fff;border:1px solid #d7ece9;color:#134e4a;font-weight:600;font-size:13px;border-radius:99px;padding:8px 12px}
+/* Secciones con foto */
+.secciones{grid-template-columns:repeat(4,1fr)}@media (max-width:760px){.secciones{grid-template-columns:1fr 1fr}}
+.sec{border-radius:20px;padding:12px;box-shadow:var(--sh);transition:transform .15s,box-shadow .15s}
+.sec:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(15,118,110,.18)}
+.secfoto{display:block;width:100%;aspect-ratio:4/3;border-radius:14px;background:linear-gradient(160deg,#f0fdfa,#e6f4f2);overflow:hidden;margin-bottom:8px}
+.secfoto img{width:100%;height:100%;object-fit:contain;padding:8px}.secfoto .noimg{background:none}
+/* Tarjetas de producto */
+.card{border-radius:var(--r);box-shadow:var(--sh);transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(15,118,110,.16)}
+.ph{background:linear-gradient(180deg,#fff,#f6faf9)}
+.ph img{transition:transform .35s}.card:hover .ph img{transform:scale(1.05)}
+.pre{color:var(--teal);font-size:20px}
+.add{background:var(--ora);box-shadow:0 8px 18px rgba(249,115,22,.45);transition:transform .12s}
+.add:active{transform:scale(.88)}
+.hero{background:radial-gradient(ellipse at 50% 20%,#fdba74 0%,#F97316 45%,#9a3412 100%)}
+.cmini2{grid-auto-columns:min(42%,200px)}
+/* Micro-interacciones */
+.vuelo{position:fixed;z-index:99;border-radius:12px;background:#fff;object-fit:contain;pointer-events:none;transition:all .7s cubic-bezier(.5,-.2,.6,1)}
+.bump{animation:bump .45s}@keyframes bump{30%{transform:scale(1.25)}60%{transform:scale(.92)}}
+/* Barra inferior (zona del pulgar) */
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bnav button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:600;color:var(--mute);padding:4px 0}
+.bnav button span{font-size:20px;line-height:1.1}.bnav button.on{color:var(--teal)}
+.bnav b{position:absolute;top:0;right:calc(50% - 22px);background:var(--ora);color:#fff;font-size:10px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+@media (max-width:760px){.bnav{display:grid}.wa{bottom:84px!important}.btnas{bottom:84px!important}main{padding-bottom:140px}}
+/* Esqueleto de carga (rapidez percibida) */
+.loading{position:relative;color:transparent;min-height:60vh;border-radius:24px;background:linear-gradient(90deg,#e6ebef 25%,#f3f6f8 50%,#e6ebef 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}

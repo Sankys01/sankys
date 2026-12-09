@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Descarga la app Sankys · Compras en Perú</title>
+<meta name="description" content="Instala gratis la app Sankys en tu celular: menaje, electrodomésticos y equipos con precio final con IGV y envío a todo el Perú.">
+<link rel="canonical" href="https://sankys01.github.io/sankys/app/">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon-32.png">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<meta property="og:title" content="Descarga la app Sankys"><meta property="og:description" content="Gratis, en 5 segundos y sin tienda de apps.">
+<meta property="og:image" content="https://sankys01.github.io/sankys/assets/brand/qr-app-tarjeta.png">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:'Space Grotesk',system-ui,sans-serif;color:#fff;
+ background:radial-gradient(ellipse at 30% 0%,#2dd4bf 0%,#0F766E 45%,#0B4F4A 100%)}
+main{max-width:460px;margin:0 auto;padding:36px 22px 40px;text-align:center}
+.logo{font-weight:700;font-size:40px}.logo:after{content:'';display:block;width:110px;height:7px;border-radius:4px;background:#F97316;margin:6px auto 0}
+.av{width:170px;height:170px;border-radius:50%;margin:26px auto 10px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+h1{font-size:28px;margin:14px 0 6px}p{opacity:.92;margin:0 0 18px;line-height:1.4}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:18px;font:700 19px 'Space Grotesk',system-ui;background:#F97316;color:#fff;
+ box-shadow:0 10px 0 #9a3412,0 18px 30px rgba(0,0,0,.25);cursor:pointer;text-decoration:none}
+.btn:active{transform:translateY(4px);box-shadow:0 6px 0 #9a3412}
+.alt{display:block;margin-top:16px;color:#fff;opacity:.9}
+.ventajas{display:grid;gap:10px;margin:26px 0;text-align:left}
+.ventajas div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px;font-weight:600}
+.ios{display:none;text-align:left;background:#fff;color:#151823;border-radius:18px;padding:18px;margin-top:16px}
+.ios ol{margin:8px 0 0 20px;padding:0;line-height:1.6}
+.ok{display:none;background:#fff;color:#0F766E;border-radius:16px;padding:16px;font-weight:700;margin-top:16px}
+small{opacity:.75}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo">Sankys</div>
+  <img class="av" src="../assets/brand/sankys-avatar-3d.jpg" alt="Sankys">
+  <h1>Tu tienda en el celular</h1>
+  <p>Gratis, en 5 segundos y sin tienda de apps. Ocupa muy poco espacio.</p>
+  <button class="btn" id="inst">📲 Instalar la app Sankys</button>
+  <div class="ios" id="ios"><b>En iPhone (Safari):</b><ol><li>Toca <b>Compartir</b> ⎋ (abajo).</li><li>Elige <b>«Agregar a pantalla de inicio»</b>.</li><li>Toca <b>Agregar</b>. ¡Listo!</li></ol></div>
+  <div class="ok" id="ok">✓ ¡Listo! Ya tienes Sankys en tu pantalla de inicio.</div>
+  <a class="alt" href="../?d=qr">o abre la tienda sin instalar →</a>
+  <div class="ventajas">
+    <div>✅ Precio final con IGV en cada producto</div>
+    <div>🚚 Envío a todo el Perú</div>
+    <div>🧾 Cotización en PDF al instante</div>
+    <div>🔁 Repite tu último pedido en 1 toque</div>
+  </div>
+  <small>sankys01.github.io/sankys</small>
+</main>
+<script>
+(function(){
+  var p = null, ios = /iphone|ipad|ipod/i.test(navigator.userAgent), btn = document.getElementById('inst');
+  var listo = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function(){});
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); p = e; });
+  window.addEventListener('appinstalled', function(){ document.getElementById('ok').style.display = 'block'; btn.style.display = 'none'; });
+  if (listo) { location.replace('../?d=app'); return; }
+  btn.onclick = function(){
+    if (p) { p.prompt(); p.userChoice.then(function(r){ if (r.outcome === 'accepted') { document.getElementById('ok').style.display = 'block'; btn.style.display = 'none'; } p = null; }); }
+    else if (ios) document.getElementById('ios').style.display = 'block';
+    else location.href = '../?d=qr&instalar=1';
+  };
+  try { new Image().src = '../?d=qr-app'; } catch (e) {}
+})();
+</script>
+</body>
+</html>
