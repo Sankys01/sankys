@@ -101,7 +101,8 @@ function yape_(titulo, texto) {
   if (!m) { t.p.appendRow([new Date(), 'Yape', '', '', '', 'Ignorado (sin monto)', todo.slice(0, 300), 'macrodroid']); return { ok: true, ignorado: true }; }
   if (/te\s+(cobr|solicit)|(enviaste|yapeaste|pagaste)\b/i.test(todo)) { t.p.appendRow([new Date(), 'Yape', '', num_(m[1]), '', 'Ignorado (salida)', todo.slice(0, 300), 'macrodroid']); return { ok: true, ignorado: true }; }
   const monto = num_(m[1]);
-  const nm = todo.match(/^(?:.*?:\s*)?(.+?)\s+te\s+(?:envi[oó]|yape[oó]|pag[oó])/i);
+  const soloTexto = String(texto).replace(/\[[a-z_]+\]/gi, ' ').replace(/\s+/g, ' ').trim();
+  const nm = (soloTexto.match(/te\s+(?:envi|yape|pag)/i) ? soloTexto : todo).match(/^(?:.*?:\s*)?(.+?)\s+te\s+(?:envi[oó]|yape[oó]|pag[oó])/i);
   const pagador = nm ? nm[1].replace(/^(Yape|Confirmación de pago)\s*/i, '').trim().slice(0, 60) : '';
   const lim = Date.now() - VENTANA_H * 3600e3, H = t.h;
   const cand = [];
