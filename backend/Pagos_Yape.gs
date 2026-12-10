@@ -93,7 +93,9 @@ function aviso_(d) {
 
 /** Notificación de Yape (vía MacroDroid). */
 function yape_(titulo, texto) {
-  const todo = (titulo + ' ' + texto).replace(/\s+/g, ' ').trim();
+  const todo = (titulo + ' ' + texto).replace(/\[[a-z_]+\]/gi, ' ')   // variables de MacroDroid no reemplazadas
+    .replace(/\.?\s*El c[oó]d\.? de seguridad es:?\s*\d+/i, '')        // no guardar el código de seguridad
+    .replace(/\s+/g, ' ').trim();
   const m = todo.match(/S\/\s*([\d.,]+)/i);
   const t = hojas_();
   if (!m) { t.p.appendRow([new Date(), 'Yape', '', '', '', 'Ignorado (sin monto)', todo.slice(0, 300), 'macrodroid']); return { ok: true, ignorado: true }; }
