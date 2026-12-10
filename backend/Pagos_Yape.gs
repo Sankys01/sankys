@@ -63,6 +63,12 @@ function doPost(e) {
 }
 
 // ---------------- Lógica ----------------
+// «dd/MM/yyyy HH:mm» (formato de la hoja) → ms; evita que Date.parse lo lea como mes/día.
+function fechaTxt_(f) {
+  const m = String(f || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+  if (!m) return 0;
+  return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)).getTime();
+}
 const num_ = v => Number(String(v).replace(/[^\d.,-]/g, '').replace(/,(?=\d{3}\b)/g, '').replace(',', '.')) || 0;
 
 function hojas_() {
@@ -99,7 +105,7 @@ function yape_(titulo, texto) {
   const cand = [];
   for (let i = 1; i < t.v.length; i++) {
     const r = t.v[i], f = r[H['Fecha y hora']];
-    const fecha = f instanceof Date ? f.getTime() : Date.parse(f);
+    const fecha = f instanceof Date ? f.getTime() : fechaTxt_(f);
     if (!r[H['N° orden']] || r[H['Pago']] || /anulad/i.test(r[H['Estado']]) || (fecha && fecha < lim)) continue;
     if (Math.abs(num_(r[H['Total (S/)']]) - monto) < 0.01) cand.push(i);
   }
