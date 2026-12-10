@@ -4,5 +4,5 @@ window.CATALOGO_CONFIG = {
   // Buscador IA (Apps Script «Buscador IA» de este canal, termina en /exec). Vacío = apagado.
   buscador: '',
   // Pagos Yape automáticos (Apps Script «Pagos Sankys» de este canal, termina en /exec). Vacío = solo QR (confirmación manual).
-  pagos: '',
+  pagos: 'https://script.google.com/macros/s/AKfycbxZPkqjGv5TCRmrkJ6rON6Q_wBlg0jiKI0UP3gZ0zKjMsB2bgYtRBApx2nGCGZIS3uZiQ/exec',
 };
