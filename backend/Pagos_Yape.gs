@@ -147,20 +147,53 @@ const esc_ = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;'
 function constancia_(r, H, monto, pagador) {
   const numero = String(r[H['N° orden']]), ahora = Utilities.formatDate(new Date(), 'America/Lima', 'dd/MM/yyyy HH:mm');
   const items = String(r[H['Productos (código × cant.)']] || '').split('|').map(s => s.trim()).filter(String);
-  const html = `<html><body style="font-family:Arial,sans-serif;color:#151823;padding:28px">
-    <div style="background:#0F766E;color:#fff;padding:18px 22px;border-radius:14px"><div style="font-size:30px;font-weight:bold">${MARCA}</div>
-    <div style="height:6px;width:90px;background:#F97316;border-radius:3px;margin:6px 0"></div><div>Constancia de pago</div></div>
-    <table style="width:100%;margin-top:18px;font-size:14px;border-collapse:collapse">
-      <tr><td style="padding:6px 0;color:#5d6378">Código de compra</td><td style="text-align:right"><b>${esc_(numero)}</b></td></tr>
-      <tr><td style="padding:6px 0;color:#5d6378">Cliente</td><td style="text-align:right">${esc_(r[H['Cliente / razón social']] || '')}</td></tr>
-      <tr><td style="padding:6px 0;color:#5d6378">DNI / RUC</td><td style="text-align:right">${esc_(r[H['RUC / DNI']] || '')}</td></tr>
-      <tr><td style="padding:6px 0;color:#5d6378">Medio de pago</td><td style="text-align:right">Yape${pagador ? ' · ' + esc_(pagador) : ''}</td></tr>
-      <tr><td style="padding:6px 0;color:#5d6378">Fecha y hora del pago</td><td style="text-align:right">${ahora}</td></tr>
-    </table>
-    <h3 style="margin:18px 0 6px">Productos</h3><ul style="font-size:13px;margin:0;padding-left:18px">${items.map(x => '<li>' + esc_(x) + '</li>').join('')}</ul>
-    <div style="margin-top:18px;background:#e6fbf7;border-radius:12px;padding:14px 18px;font-size:18px">Monto pagado: <b>S/ ${monto.toFixed(2)}</b> (IGV incluido)</div>
-    <p style="font-size:11px;color:#5d6378;margin-top:22px">Esta constancia acredita la recepción de tu pago. No es un comprobante de pago SUNAT: tu boleta o factura se emite por separado.</p>
-    <p style="font-size:11px;color:#5d6378">${TIENDA}</p></body></html>`;
+  const img = (ruta, w) => { try { const bl = UrlFetchApp.fetch(TIENDA + ruta).getBlob();
+    return '<img src="data:' + bl.getContentType() + ';base64,' + Utilities.base64Encode(bl.getBytes()) + '" width="' + w + '" height="' + w + '">'; } catch (x) { return ''; } };
+  const T = '#0F766E', N = '#F97316', G = '#5d6378', F = 'font-family:Arial,Helvetica,sans-serif;';
+  const fila = (k, v, z) => `<tr><td bgcolor="${z ? '#F3FBF9' : '#FFFFFF'}" style="${F}padding:9px 14px;font-size:13px;color:${G}">${k}</td>
+    <td bgcolor="${z ? '#F3FBF9' : '#FFFFFF'}" align="right" style="${F}padding:9px 14px;font-size:13px;color:#151823">${v}</td></tr>`;
+  const prods = items.map((x, i) => { const m = x.match(/^(.*?)\s*[×x]\s*(\d+)$/); return `<tr>
+    <td bgcolor="${i % 2 ? '#FFFFFF' : '#FAFAFA'}" style="${F}padding:8px 14px;font-size:12px;color:#151823">${esc_(m ? m[1] : x)}</td>
+    <td bgcolor="${i % 2 ? '#FFFFFF' : '#FAFAFA'}" align="right" style="${F}padding:8px 14px;font-size:12px;color:${G}">× ${m ? m[2] : 1}</td></tr>`; }).join('');
+  const html = `<html><body style="margin:0;padding:24px;${F}color:#151823">
+  <table width="100%" cellpadding="0" cellspacing="0" bgcolor="${T}"><tr>
+    <td width="84" style="padding:18px 0 18px 20px">${img('assets/icon-192.png', 64)}</td>
+    <td style="${F}padding:18px 10px;color:#FFFFFF"><div style="font-size:30px;font-weight:bold;color:#FFFFFF">${MARCA}</div>
+      <div style="font-size:13px;color:#CCFBF1">Tu tienda online en Perú</div></td>
+    <td align="right" style="${F}padding:18px 20px;color:#FFFFFF"><div style="font-size:11px;color:#CCFBF1">CONSTANCIA DE PAGO</div>
+      <div style="font-size:18px;font-weight:bold;color:#FFFFFF">${esc_(numero)}</div></td></tr></table>
+  <table width="100%" cellpadding="0" cellspacing="0" bgcolor="${N}"><tr><td height="6" style="font-size:1px;line-height:6px">&nbsp;</td></tr></table>
+
+  <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td align="center">
+    <table cellpadding="0" cellspacing="0" bgcolor="#DCFCE7"><tr><td style="${F}padding:10px 26px;font-size:16px;font-weight:bold;color:#166534">✔ PAGO RECIBIDO</td></tr></table>
+    <div style="${F}font-size:13px;color:${G};margin-top:8px">¡Gracias por tu compra, ${esc_(String(r[H['Cliente / razón social']] || '').split(' ')[0])}!</div>
+  </td></tr></table>
+
+  <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;border:1px solid #E5E7EB">
+    ${fila('Código de compra', '<b>' + esc_(numero) + '</b>', 1)}
+    ${fila('Cliente', esc_(r[H['Cliente / razón social']] || ''), 0)}
+    ${fila('DNI / RUC', esc_(r[H['RUC / DNI']] || '—'), 1)}
+    ${fila('Medio de pago', '<b style="color:#742284">Yape</b>' + (pagador ? ' · ' + esc_(pagador) : ''), 0)}
+    ${fila('Fecha y hora del pago', ahora, 1)}
+  </table>
+
+  <div style="${F}font-size:14px;font-weight:bold;color:${T};margin:20px 0 6px">PRODUCTOS</div>
+  <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #E5E7EB">${prods}</table>
+
+  <table width="100%" cellpadding="0" cellspacing="0" bgcolor="${T}" style="margin-top:18px"><tr>
+    <td style="${F}padding:16px 20px;font-size:14px;color:#CCFBF1">MONTO PAGADO<div style="font-size:11px;color:#CCFBF1">IGV incluido</div></td>
+    <td align="right" style="${F}padding:16px 20px;font-size:28px;font-weight:bold;color:#FFFFFF">S/ ${monto.toFixed(2)}</td></tr></table>
+
+  <table width="100%" cellpadding="0" cellspacing="0" style="margin-top:22px"><tr>
+    <td style="${F}font-size:12px;color:${G};vertical-align:middle">
+      <div style="font-size:14px;font-weight:bold;color:#151823">¿Qué sigue?</div>
+      En breve te contactamos para coordinar la entrega.<br>Sigue tu pedido y compra más rápido desde nuestra app.<br>
+      <span style="color:${T};font-weight:bold">${TIENDA}</span></td>
+    <td width="110" align="center" style="${F}font-size:10px;color:${G}">${img('assets/brand/qr-app.png', 96)}<br>Descarga la app</td></tr></table>
+
+  <p style="${F}font-size:10px;color:#9CA3AF;margin-top:22px;border-top:1px solid #E5E7EB;padding-top:10px">
+    Esta constancia acredita la recepción de tu pago. No es un comprobante de pago SUNAT: tu boleta o factura se emite por separado.</p>
+  </body></html>`;
   const blob = Utilities.newBlob(html, 'text/html', 'c.html').getAs('application/pdf').setName('Constancia ' + numero + '.pdf');
   const it = DriveApp.getFoldersByName('Sankys · Constancias');
   const carpeta = it.hasNext() ? it.next() : DriveApp.createFolder('Sankys · Constancias');
