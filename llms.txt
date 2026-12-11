@@ -1,6 +1,6 @@
 # Sankys
 
-> Catálogo peruano de equipamiento para hogar, industria y emprendedores. 972 productos con precio al público en soles (IGV incluido). Actualizado 2026-12-10.
+> Catálogo peruano de equipamiento para hogar, industria y emprendedores. 972 productos con precio al público en soles (IGV incluido). Actualizado 2026-12-11.
 
 ## Secciones
 - [Hogar](https://sankys01.github.io/sankys/s/hogar/): Cocina, menaje y electrodomésticos para casa. 117 productos.
