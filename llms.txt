@@ -1,6 +1,6 @@
 # Sankys
 
-> Catálogo peruano de equipamiento para hogar, industria y emprendedores. 972 productos con precio al público en soles (IGV incluido). Actualizado 2026-12-20.
+> Catálogo peruano de equipamiento para hogar, industria y emprendedores. 972 productos con precio al público en soles (IGV incluido). Actualizado 2026-12-21.
 
 ## Secciones
 - [Hogar](https://sankys01.github.io/sankys/s/hogar/): Cocina, menaje y electrodomésticos para casa. 117 productos.
@@ -10,8 +10,8 @@
 ## Colecciones de la semana
 - [Navidad en casa](https://sankys01.github.io/sankys/c/navidad/): Lo que más se regala y se usa en la cena navideña: menaje, cuchillos, ollas y electrodomésticos.
 - [Fiesta de Año Nuevo](https://sankys01.github.io/sankys/c/ano-nuevo/): Bebidas frías, hielo y cocina para recibir el año con la familia o en tu negocio.
-- [Arma tu panadería y pastelería](https://sankys01.github.io/sankys/c/panaderia/): Hornos, amasadoras, batidoras, laminadoras y vitrinas pasteleras.
-- [Snacks para eventos y kioscos](https://sankys01.github.io/sankys/c/snacks-eventos/): Pop corn, algodón de azúcar, crepes, waffles, hot dog y más para vender en eventos.
+- [Arma tu pollería o restaurante](https://sankys01.github.io/sankys/c/polleria-restaurante/): Freidoras, brosteras, cocinas industriales, línea caliente y procesamiento.
+- [Carnicería y embutidos](https://sankys01.github.io/sankys/c/carniceria-embutidos/): Moledores, cortadores, embutidoras, empacadoras al vacío y frío.
 - [Regalos hasta S/ 200](https://sankys01.github.io/sankys/c/regalos-200/): Ideas útiles para regalar sin pasar de S/ 200 (IGV incluido).
 
 ## Datos
